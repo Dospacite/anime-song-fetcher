@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "sourceVersion": "20261224153035-1",
+  "publishedAt": "2026-12-24T22:02:21Z",
+  "url": "https://github.com/Dospacite/anime-song-fetcher/releases/download/v1/anime-songs.json.gz",
+  "checksum": "sha256:a518bd1648cb8aa40a4cfd0f9a653425b624a3a0a23c1890d9c7820fad3fab64",
+  "animeCount": 9639,
+  "songCount": 38785,
+  "coverCount": 9555
+}
