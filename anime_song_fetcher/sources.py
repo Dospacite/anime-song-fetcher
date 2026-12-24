@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from typing import Any, Callable, Iterable, Iterator
 import xml.etree.ElementTree as ET
 
@@ -48,7 +49,9 @@ def fetch_amq_list(client: HttpClient) -> dict[str, Any]:
                 raise ValueError(f"the AMQ list has no {name}")
         return value
 
-    return client.get(AMQ_LIST_URL, parse)
+    # Some of AMQ's cache servers keep a list for days after it was replaced. A
+    # new address each time gets the current one.
+    return client.get(f"{AMQ_LIST_URL}?t={int(time.time())}", parse)
 
 
 def fetch_catalog_links(client: HttpClient) -> dict[str, Any]:

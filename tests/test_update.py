@@ -38,7 +38,7 @@ class Services:
     def get(self, url, parse=json.loads, *, limiter=None):
         if url in self.releases:
             return parse(self.releases[url])
-        if url == sources.AMQ_LIST_URL:
+        if url.startswith(sources.AMQ_LIST_URL):
             return parse(self._amq())
         if url == sources.ANISONGDB_LINKS_URL:
             return parse(json.dumps(self._links()).encode())
@@ -215,7 +215,8 @@ class UpdateTest(unittest.TestCase):
         self.assertIn("Nothing changed", self.run_update())
         # AMQ sometimes goes back to an older list.
         self.services.source = "20260101000000-9"
-        self.assertIn("Nothing changed", self.run_update())
+        self.assertIn("older than", self.run_update())
+        self.assertIn("older than", self.run_update("--force"))
         self.assertEqual(self.services.asked, [])
         self.assertEqual(self.manifest["version"], 1)
 

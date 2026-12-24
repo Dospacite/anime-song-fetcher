@@ -28,16 +28,11 @@ def read_manifest(path: Path) -> dict[str, Any] | None:
     return json.loads(path.read_text("utf-8")) if path.exists() else None
 
 
-def is_newer(source: str, published: str) -> bool:
-    """Whether [source] should replace [published].
-
-    AMQ sometimes serves a list it has already replaced. The IDs start with a
-    timestamp, which shows when that happens.
-    """
-    if source == published:
-        return False
+def is_older(source: str, published: str) -> bool:
+    """Whether AMQ served a list it has already replaced. The IDs start with a
+    timestamp."""
     new, old = source.split("-")[0], published.split("-")[0]
-    return not (new.isdigit() and old.isdigit() and len(new) == len(old) and new < old)
+    return new.isdigit() and old.isdigit() and len(new) == len(old) and new < old
 
 
 def download_list(client: HttpClient, manifest: Mapping[str, Any]) -> dict[str, Any]:

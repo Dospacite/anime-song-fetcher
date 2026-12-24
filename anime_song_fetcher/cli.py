@@ -30,9 +30,13 @@ def update(client: HttpClient, args: argparse.Namespace, today: date) -> None:
     published = release.read_manifest(args.manifest)
     raw = fetch_amq_list(client)
     source = str(raw["masterListId"])
-    if published and not (args.force or args.full):
-        if not release.is_newer(source, published["sourceVersion"]):
-            log(f"Nothing to do. AMQ still serves {source}.")
+    if published:
+        current = published["sourceVersion"]
+        if release.is_older(source, current):
+            log(f"AMQ served {source}, which is older than {current}.")
+            return finish(None, published, args.output)
+        if source == current and not (args.force or args.full):
+            log(f"AMQ's list is still {source}.")
             return finish(None, published, args.output)
     log(f"Building the list from {source}")
 
