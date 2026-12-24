@@ -1,0 +1,51 @@
+name: Update song list
+
+on:
+  schedule:
+    # Mondays. GitHub is less busy a few minutes past the hour.
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Build even if AMQ's list hasn't changed
+        type: boolean
+      full:
+        description: Look up every anime again (about 10 minutes)
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run tests
+        run: python3 -m unittest discover -s tests
+
+      - name: Check for changes and build the list
+        id: update
+        run: >
+          python3 -m anime_song_fetcher update
+          ${{ inputs.force && '--force' || '' }}
+          ${{ inputs.full && '--full' || '' }}
+
+      # version.json goes last, so the app never sees a list that isn't there.
+      - name: Publish the list
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.update.outputs.tag }}
+        run: |
+          # The release exists already if an earlier run stopped halfway.
+          gh release create "$TAG" dist/anime-songs.json.gz --title "$TAG" --notes-file dist/notes.md ||
+            gh release upload "$TAG" dist/anime-songs.json.gz --clobber
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish $TAG" version.json
+          git push
